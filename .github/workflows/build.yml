@@ -1,0 +1,36 @@
+name: Build rootful iOS 12 package
+on:
+  workflow_dispatch:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate source and filter
+        run: python3 tests/check.py
+      - name: Install Theos
+        uses: beerpiss/theos-action@v1.7.0
+      - name: Compile rootful package
+        run: |
+          make clean
+          make package FINALPACKAGE=1
+      - name: Confirm package payload
+        run: |
+          ls -lh packages/
+          for deb in packages/*.deb; do
+            dpkg-deb -I "$deb"
+            dpkg-deb -c "$deb" | tee /tmp/watabfix-contents.txt
+            grep -F '/Library/MobileSubstrate/DynamicLibraries/WATabFix.dylib' /tmp/watabfix-contents.txt
+            grep -F '/Library/MobileSubstrate/DynamicLibraries/WATabFix.plist' /tmp/watabfix-contents.txt
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WATabFix-R1-rootful-arm64
+          path: packages/*.deb
+          if-no-files-found: error
