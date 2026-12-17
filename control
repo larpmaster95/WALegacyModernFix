@@ -1,0 +1,9 @@
+Package: net.legacycompat.watabfix
+Name: WA Tab Compatibility Fix
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: Experimental iOS 12 tab-image compatibility shim for WALegacy 1.0.9.
+Maintainer: WA Tab Compatibility Fix contributors
+Author: WA Tab Compatibility Fix contributors
+Section: Tweaks
+Depends: firmware (>= 12.0), mobilesubstrate
